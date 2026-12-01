@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Popquiz – Maritime fag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf6ec; --card:#ffffff; --ink:#14213d; --muted:#4f5868;
+  --accent:#2f6fb5; --accent-dark:#1f4f86; --accent-soft:#e6eff9; --line:#bcd0e8;
+  --warm:#a64b00; --warm-soft:#ffe3c2;
+  --ok:#1b6e3f; --ok-soft:#e1f4e8; --bad:#a8231b; --bad-soft:#fbe4e2;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;font-size:18px;line-height:1.5}
+main{max-width:680px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.75rem;line-height:1.2;margin:.15em 0 .3em}
+h2{font-size:1.4rem;line-height:1.25;margin:.2em 0 .4em}
+p{margin:.4em 0}
+.badge{display:inline-block;background:var(--warm-soft);color:var(--warm);font-weight:700;font-size:.85rem;padding:3px 10px;border-radius:999px}
+.lead{color:var(--muted)}
+.card{background:var(--card);border:1px solid #f0d9b5;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+.lbl{display:block;font-weight:700;margin:4px 0 6px}
+input[type=text]{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text]:focus{outline:3px solid #9cc3ee;border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:#fff;font-size:.95rem;user-select:none}
+.chip input{accent-color:var(--accent);width:18px;height:18px}
+.chip.on{background:var(--accent-soft);border-color:var(--accent)}
+button.chip{font:inherit;font-size:.95rem;color:inherit;min-height:40px}
+button.chip.on{font-weight:700}
+button.chip:disabled{opacity:.4;cursor:not-allowed}
+.btn{font:inherit;font-weight:700;border:none;border-radius:12px;padding:11px 18px;cursor:pointer;min-height:48px}
+.btn:focus-visible{outline:3px solid #9cc3ee;outline-offset:2px}
+.primary{background:var(--accent);color:#fff}
+.primary:hover{background:var(--accent-dark)}
+.primary:disabled{background:#9fb3cb;cursor:not-allowed}
+.ghost{background:var(--accent-soft);color:var(--accent-dark)}
+.ghost:hover{background:#d5e5f6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.qitem{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.qnum{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center}
+.qbody{flex:1;min-width:0}
+.qtag{font-size:.8rem;color:var(--warm);font-weight:700}
+.qtext{margin:2px 0 0}
+.swap{flex:none;font:inherit;font-size:.9rem;font-weight:700;background:var(--accent-soft);color:var(--accent-dark);border:none;border-radius:10px;padding:8px 10px;cursor:pointer;min-height:40px}
+.linkbox{display:flex;gap:8px;flex-wrap:wrap}
+.linkbox input{flex:1 1 220px;font-size:.9rem}
+.note{color:var(--muted);font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+/* Elev */
+.progress{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+.bar{flex:1;height:10px;background:#e6eef8;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);transition:width .3s}
+.count{color:var(--warm);font-weight:700;white-space:nowrap}
+.hint{color:var(--warm);margin:0 0 10px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;margin:10px 0;cursor:pointer;transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--accent)}
+.opt input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}
+.opt.sel{background:var(--accent-soft);border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opt.missed{border-color:var(--ok);border-style:dashed}
+.opt.done{cursor:default}
+.mark{margin-left:auto;font-weight:700;white-space:nowrap}
+.feedback{border-radius:12px;padding:14px;margin:14px 0}
+.feedback.ok{background:var(--ok-soft);border:2px solid var(--ok)}
+.feedback.no{background:var(--bad-soft);border:2px solid var(--bad)}
+.feedback strong{font-size:1.1rem}
+.score{font-size:3rem;font-weight:700;color:var(--accent);line-height:1}
+.review{list-style:none;padding:0;margin:0}
+.review li{border-top:1px solid #eadfcd;padding:10px 0}
+.review li:first-child{border-top:none}
+.review .ans{color:var(--muted);font-size:.95rem}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   INNSTILLINGER – endre gjerne disse
+   ========================================================= */
+const QUIZ_NAVN = "Maritime fag";   // vises i overskriften
+const ANTALL = 5;                 // standard antall spørsmål (læreren kan velge selv)
+const ANTALL_VALG = [3, 5, 10, 15, 20]; // knappene læreren kan velge mellom (+ «Alle»)
+
+/* =========================================================
+   SPØRSMÅLSBANK
+   id:   unik kode – ALDRI endre en id som er brukt i en lenke
+   type: "single" = ett riktig svar, "multi" = ett eller flere
+   a:    svaralternativer
+   c:    nummer på riktige svar (første alternativ = 0)
+   f:    forklaring som vises etter at eleven har svart
+   ========================================================= */
+const BANK = [
+  // ---------- 1. Bedriftsbesøk: SimSea og Utsirabåten ----------
+  {id:"bb1",tema:"Bedriftsbesøk",type:"single",q:"Hva driver SimSea i Haugesund med?",
+   a:["Kurs og trening for sjøfolk i simulatorer","Bygger nye skip","Driver fiskeoppdrett","Kjører ferje til Utsira"],c:[0],
+   f:"SimSea er et maritimt kurs- og simulatorsenter. Der kan sjøfolk øve på krevende operasjoner uten å bruke et ekte skip."},
+  {id:"bb2",tema:"Bedriftsbesøk",type:"multi",q:"Hvorfor er simulatortrening nyttig for sjøfolk?",
+   a:["Man kan øve på farlige situasjoner uten at noen blir skadet","Man kan øve på samarbeid på broa","Man kan prøve vær og situasjoner man sjelden møter i virkeligheten","Man slipper å ta sertifikater"],c:[0,1,2],
+   f:"I en simulator kan man gjøre feil og lære av dem trygt. Sertifikater må man fortsatt ta – simulatoren brukes ofte nettopp til kurs og prøver."},
+  {id:"bb3",tema:"Bedriftsbesøk",type:"single",q:"Hvor ligger SimSea?",
+   a:["Haugesund","Bergen","Stavanger","Kopervik"],c:[0],
+   f:"SimSea ligger i Haugesund, midt i et område med mange rederier og mye maritim næring."},
+  {id:"bb4",tema:"Bedriftsbesøk",type:"single",q:"Mellom hvilke steder går Utsirabåten?",
+   a:["Haugesund og Utsira","Stavanger og Tau","Karmøy og Bokn","Bergen og Utsira"],c:[0],
+   f:"Utsirabåten går mellom Haugesund og øya Utsira."},
+  {id:"bb5",tema:"Bedriftsbesøk",type:"single",q:"Hvorfor er Utsirabåten så viktig for folk på Utsira?",
+   a:["Den er eneste kollektive forbindelse mellom øya og fastlandet","Den er en turistbåt som bare går om sommeren","Den frakter bare post","Den brukes bare av fiskere"],c:[0],
+   f:"Det finnes ingen bru eller tunnel til Utsira. Båten frakter folk, varer, biler og post."},
+  {id:"bb6",tema:"Bedriftsbesøk",type:"single",q:"Omtrent hvor lang tid tar overfarten fra Haugesund til Utsira?",
+   a:["Omtrent 1 time og 10 minutter","Omtrent 10 minutter","Omtrent 4 timer","Omtrent et døgn"],c:[0],
+   f:"Turen tar rundt 70 minutter. Det går bare noen få avganger hver dag."},
+
+  // ---------- 2. Hierarkiet til sjøs ----------
+  {id:"hi1",tema:"Hierarkiet til sjøs",type:"single",q:"Hvem har det øverste ansvaret om bord?",
+   a:["Kapteinen (skipsføreren)","Maskinsjefen","Overstyrmannen","Båtsmannen"],c:[0],
+   f:"Kapteinen har det øverste ansvaret for skipet, mannskapet og lasten."},
+  {id:"hi2",tema:"Hierarkiet til sjøs",type:"single",q:"Hvilken rekkefølge er riktig i dekksavdelingen, fra høyest til lavest?",
+   a:["Kaptein – overstyrmann – styrmann – matros – lettmatros","Kaptein – matros – styrmann – overstyrmann – lettmatros","Overstyrmann – kaptein – matros – styrmann – lettmatros","Kaptein – styrmann – lettmatros – overstyrmann – matros"],c:[0],
+   f:"Offiserene (kaptein, overstyrmann, styrmann) står over mannskapet (matros, lettmatros). Lærlinger står nederst."},
+  {id:"hi3",tema:"Hierarkiet til sjøs",type:"single",q:"Hvem leder maskinavdelingen?",
+   a:["Maskinsjefen","Motormannen","Styrmannen","Stuerten"],c:[0],
+   f:"Maskinsjefen er sjef i maskinrommet. Under kommer maskinistene og så motormennene."},
+  {id:"hi4",tema:"Hierarkiet til sjøs",type:"single",q:"Hvem er nestkommanderende etter kapteinen?",
+   a:["Overstyrmannen","Matrosen","Kokken","Motormannen"],c:[0],
+   f:"Overstyrmannen er kapteinens nestkommanderende og tar over hvis kapteinen ikke kan."},
+  {id:"hi5",tema:"Hierarkiet til sjøs",type:"multi",q:"Hvilke avdelinger er det vanlig å dele mannskapet inn i?",
+   a:["Dekksavdelingen","Maskinavdelingen","Forpleiningsavdelingen (mat og stell)","Regnskapsavdelingen"],c:[0,1,2],
+   f:"Dekk, maskin og forpleining er de tre klassiske avdelingene om bord."},
+  {id:"hi6",tema:"Hierarkiet til sjøs",type:"single",q:"I hvilken avdeling jobber en motormann?",
+   a:["Maskinavdelingen","Dekksavdelingen","Forpleiningsavdelingen","På broa"],c:[0],
+   f:"Motormannen jobber i maskinrommet med drift og vedlikehold av motorer og utstyr."},
+  {id:"hi7",tema:"Hierarkiet til sjøs",type:"single",q:"Hvem har ansvaret for maten om bord?",
+   a:["Stuerten/kokken","Matrosen","Maskinsjefen","Styrmannen"],c:[0],
+   f:"Stuerten leder forpleiningen – mat, innkjøp og renhold."},
+  {id:"hi8",tema:"Hierarkiet til sjøs",type:"single",q:"Hvorfor er et tydelig hierarki viktig om bord?",
+   a:["Alle vet hvem som bestemmer og hvem som har ansvar – spesielt i en nødsituasjon","For at kapteinen skal slippe å jobbe","Det er bare en gammel tradisjon uten betydning","For at alle skal få lik lønn"],c:[0],
+   f:"På sjøen må beslutninger tas raskt. Da er det avgjørende at kommandolinjen er klar."},
+
+  // ---------- 3. Maritime ord og uttrykk ----------
+  {id:"or1",tema:"Maritime ord og uttrykk",type:"single",q:"Hva betyr babord?",
+   a:["Venstre side når du ser fremover","Høyre side når du ser fremover","Den bakre delen av skipet","Kjøkkenet om bord"],c:[0],
+   f:"Babord = venstre, styrbord = høyre – alltid sett når man står og ser forover mot baugen."},
+  {id:"or2",tema:"Maritime ord og uttrykk",type:"single",q:"Hvilken farge har lanternen på styrbord side?",
+   a:["Grønn","Rød","Hvit","Gul"],c:[0],
+   f:"Styrbord har grønt lys, babord har rødt. Akterlanternen er hvit."},
+  {id:"or3",tema:"Maritime ord og uttrykk",type:"single",q:"Hva heter kjøkkenet om bord?",
+   a:["Kabyss","Messe","Lugar","Bro"],c:[0],
+   f:"Kabyssen er kjøkkenet. Messa er der man spiser, lugaren er soverommet, og broa er der skipet styres fra."},
+  {id:"or4",tema:"Maritime ord og uttrykk",type:"single",q:"Hva betyr akter?",
+   a:["Bak på skipet","Foran på skipet","Midt på skipet","Under vannlinjen"],c:[0],
+   f:"Akter = bak. Forut = foran. Den bakre enden av skroget kalles hekken, den fremre baugen."},
+  {id:"or5",tema:"Maritime ord og uttrykk",type:"single",q:"Hva er en knop?",
+   a:["Fart: én nautisk mil i timen","En type knute","Et tau for fortøyning","En plass på dekk"],c:[0],
+   f:"1 knop = 1 nautisk mil per time, ca. 1,85 km/t."},
+  {id:"or6",tema:"Maritime ord og uttrykk",type:"single",q:"Hva brukes en fender til?",
+   a:["Beskytte skroget mot støt mot kai eller andre båter","Måle dybden","Styre skipet","Feste trossa på kaia"],c:[0],
+   f:"Fenderen henger på skutesiden og tar av for støt."},
+  {id:"or7",tema:"Maritime ord og uttrykk",type:"single",q:"Hva er en pullert?",
+   a:["En kraftig stolpe på kaia eller dekket som tau festes rundt","En liten redningsbåt","Et navigasjonsinstrument","En type anker"],c:[0],
+   f:"Trossene legges rundt pullerter når skipet fortøyes."},
+  {id:"or8",tema:"Maritime ord og uttrykk",type:"single",q:"Hva er broa på et skip?",
+   a:["Stedet skipet styres og navigeres fra","Landgangen ned til kaia","Et lagerrom for last","Rommet der mannskapet sover"],c:[0],
+   f:"På broa står roret og navigasjonsutstyret, og her har vakthavende offiser vakt."},
+  {id:"or9",tema:"Maritime ord og uttrykk",type:"single",q:"Hva er en lugar?",
+   a:["Et soverom om bord","Et kjøkken om bord","Et tau","Et lys på masta"],c:[0],
+   f:"Lugaren er rommet der du sover og har tingene dine om bord."},
+  {id:"or10",tema:"Maritime ord og uttrykk",type:"single",q:"Hva er en trosse?",
+   a:["Et kraftig tau som brukes til å fortøye skipet","En type seil","En del av motoren","En matrett om bord"],c:[0],
+   f:"Trosser er de tykke tauene som holder skipet fast til kaia."},
+  {id:"or11",tema:"Maritime ord og uttrykk",type:"multi",q:"Hvilke ord betyr «foran» på et skip?",
+   a:["Forut","Baugen","Akter","Hekken"],c:[0,1],
+   f:"Forut og baugen er foran. Akter og hekken er bak."},
+  {id:"or12",tema:"Maritime ord og uttrykk",type:"single",q:"Hva er messa om bord?",
+   a:["Rommet der mannskapet spiser og slapper av","Maskinrommet","Kapteinens kontor","Lasterommet"],c:[0],
+   f:"Messa er spise- og oppholdsrommet. Maten lages i kabyssen ved siden av."},
+
+  // ---------- 4. Utdanningsløp i maritime fag ----------
+  {id:"ut1",tema:"Utdanningsløp",type:"single",q:"Hva er vanlig vei til fagbrev som matros eller motormann?",
+   a:["Vg1 TIF → Vg2 maritime fag → 2 år som lærling","Vg1 TIF → rett ut med fagbrev","Vg1 TIF → Vg2 → Vg3 påbygg","Tre år på universitet"],c:[0],
+   f:"To år på skole og to år læretid om bord – den vanlige 2+2-modellen – gir fagbrev."},
+  {id:"ut2",tema:"Utdanningsløp",type:"single",q:"Hvor lang er læretiden vanligvis i maritime fag?",
+   a:["2 år","6 måneder","1 uke","5 år"],c:[0],
+   f:"Læretiden er vanligvis to år om bord, og avsluttes med fagprøve."},
+  {id:"ut3",tema:"Utdanningsløp",type:"multi",q:"Hvilke fagbrev kan du ta etter Vg2 maritime fag?",
+   a:["Matros","Motormann","Kaptein","Maskinsjef"],c:[0,1],
+   f:"Kaptein og maskinsjef krever mer utdanning (fagskole/høgskole) og fartstid."},
+  {id:"ut4",tema:"Utdanningsløp",type:"single",q:"Hvilken utdanning tar du for å bli styrmann eller maskinist etter fagbrevet?",
+   a:["Maritim fagskole (nautikk eller maskin)","Ungdomsskole","Ingen – man blir automatisk forfremmet","Kokkeskole"],c:[0],
+   f:"Fagskole i nautikk fører mot styrmann og kaptein. Fagskole i maskin fører mot maskinist og maskinsjef."},
+  {id:"ut5",tema:"Utdanningsløp",type:"single",q:"Hva betyr «fartstid»?",
+   a:["Tiden du har jobbet om bord på skip","Hvor fort skipet kan gå","Hvor lenge en overfart tar","Tiden det tar å ta fagskole"],c:[0],
+   f:"Mange sertifikater til sjøs krever både utdanning og en viss fartstid."},
+
+  // ---------- 5. Knuter ----------
+  {id:"kn1",tema:"Knuter",type:"single",q:"Hvilken knute gir en fast løkke som ikke strammer seg, og kalles «knutenes konge»?",
+   a:["Pålestikk","Åttetallsknute","Båtmannsknop","Flaggstikk"],c:[0],
+   f:"Pålestikk holder godt, glir ikke og er lett å løse opp igjen."},
+  {id:"kn2",tema:"Knuter",type:"single",q:"Hvilken knute brukes som stoppknute i enden av et tau?",
+   a:["Åttetallsknute","Dobbelt halvstikk","Pålestikk","Flaggstikk"],c:[0],
+   f:"Åttetallsknuten hindrer at tauet glir ut gjennom en blokk eller et hull."},
+  {id:"kn3",tema:"Knuter",type:"single",q:"Hvilken knute passer best til å skjøte to tau med ulik tykkelse?",
+   a:["Flaggstikk","Båtmannsknop","Åttetallsknute","Halvstikk"],c:[0],
+   f:"Flaggstikk holder godt selv om tauene er ulike."},
+  {id:"kn4",tema:"Knuter",type:"single",q:"Hvilken knute er vanlig for å feste et tau rundt en stolpe eller pullert?",
+   a:["Rundtørn med to halvstikk","Åttetallsknute","Flaggstikk","Båtmannsknop"],c:[0],
+   f:"Rundtørn med to halvstikk er rask, sterk og lett å justere når man fortøyer."},
+  {id:"kn5",tema:"Knuter",type:"single",q:"Båtmannsknop (råbåndsknop) brukes til å binde sammen to tau. Når passer den best?",
+   a:["Når tauene er like tykke","Når tauene er veldig ulike","Til tunge løft","Som stoppknute"],c:[0],
+   f:"Båtmannsknopen kan gli hvis tauene er ulike eller under tung last – da er flaggstikk bedre."},
+  {id:"kn6",tema:"Knuter",type:"multi",q:"Hva er gode egenskaper ved pålestikk?",
+   a:["Løkka strammer seg ikke","Den er lett å løse opp igjen","Den holder godt under belastning","Den brukes til å skjøte to tau med ulik tykkelse"],c:[0,1,2],
+   f:"Til å skjøte ulike tau bruker man flaggstikk."}
+];
+// SLUTT BANK
+
+/* =========================================================
+   Herfra og ned: selve appen. Trenger ikke endres.
+   ========================================================= */
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const byId = Object.fromEntries(BANK.map(q => [q.id, q]));
+const TEMAER = [...new Set(BANK.map(q => q.tema))];
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ---------------- LÆRERPORTAL ---------------- */
+const L = { temaer: new Set(TEMAER), utvalg: [], tittel: "Popquiz: " + QUIZ_NAVN, antall: ANTALL };
+const antallTekst = () => L.antall === Infinity ? "alle" : L.antall;
+const pool = () => BANK.filter(q => L.temaer.has(q.tema));
+
+function trekk(){
+  L.utvalg = shuffle(pool()).slice(0, L.antall).map(q => q.id);
+  tegnLaerer();
+  if (L.antall !== Infinity && L.utvalg.length < L.antall) toast("Bare " + L.utvalg.length + " spørsmål i valgte temaer");
+}
+function bytt(i){
+  const brukt = new Set(L.utvalg);
+  const ledige = pool().filter(q => !brukt.has(q.id));
+  if (!ledige.length) { toast("Ingen flere spørsmål å bytte med"); return; }
+  L.utvalg[i] = shuffle(ledige)[0].id;
+  tegnLaerer();
+}
+function lagLenke(){
+  const base = location.href.split(/[?#]/)[0];
+  let u = base + "?q=" + L.utvalg.join(".");
+  const t = L.tittel.trim();
+  if (t) u += "&t=" + encodeURIComponent(t);
+  return u;
+}
+async function kopier(){
+  const tekst = lagLenke();
+  try { await navigator.clipboard.writeText(tekst); toast("Lenken er kopiert ✔"); }
+  catch(e){
+    const inp = document.getElementById("lenke");
+    inp.select(); inp.setSelectionRange(0, 99999);
+    try { document.execCommand("copy"); toast("Lenken er kopiert ✔"); } catch(_) { toast("Marker lenken og kopier den"); }
+  }
+}
+
+function tegnLaerer(){
+  const chips = TEMAER.map(t => {
+    const on = L.temaer.has(t);
+    const n = BANK.filter(q => q.tema === t).length;
+    return `<label class="chip ${on ? "on" : ""}"><input type="checkbox" data-tema="${esc(t)}" ${on ? "checked" : ""}>${esc(t)} (${n})</label>`;
+  }).join("");
+
+  const p = pool().length;
+  const antallKnapper = ANTALL_VALG.map(n =>
+    `<button class="chip ${L.antall === n ? "on" : ""}" data-antall="${n}" ${n > p ? "disabled" : ""} aria-pressed="${L.antall === n}">${n}</button>`
+  ).join("") + `<button class="chip ${L.antall === Infinity ? "on" : ""}" data-antall="alle" aria-pressed="${L.antall === Infinity}">Alle (${p})</button>`;
+
+  const liste = L.utvalg.map((id, i) => {
+    const q = byId[id];
+    return `<div class="qitem">
+      <div class="qnum">${i + 1}</div>
+      <div class="qbody"><div class="qtag">${esc(q.tema)}${q.type === "multi" ? " · flere svar" : ""}</div><p class="qtext">${esc(q.q)}</p></div>
+      <button class="swap" data-bytt="${i}" aria-label="Bytt spørsmål ${i + 1}">↻ Bytt</button>
+    </div>`;
+  }).join("");
+
+  app.innerHTML = `
+    <span class="badge">Lærerportal</span>
+    <h1>Popquiz: ${esc(QUIZ_NAVN)}</h1>
+    <p class="lead">Velg hvor mange spørsmål du vil ha, trekk dem tilfeldig, bytt ut dem du ikke vil ha, og send lenken til elevene.</p>
+
+    <section class="card">
+      <label class="lbl" for="tittel">Navn på quizen (vises for elevene)</label>
+      <input type="text" id="tittel" maxlength="60" value="${esc(L.tittel)}">
+      <div class="lbl" style="margin-top:14px">Temaer</div>
+      <div class="chips">${chips}</div>
+      <div class="lbl">Antall spørsmål</div>
+      <div class="chips">${antallKnapper}</div>
+      <button class="btn primary" id="trekk" ${pool().length ? "" : "disabled"}>🎲 Trekk ${antallTekst()} ${L.antall === 1 ? "nytt spørsmål" : "nye spørsmål"}</button>
+    </section>
+
+    ${L.utvalg.length ? `
+    <section class="card">
+      <h2>Denne popquizen</h2>
+      ${liste}
+    </section>
+    <section class="card">
+      <label class="lbl" for="lenke">Lenke til elevene</label>
+      <div class="linkbox">
+        <input type="text" id="lenke" readonly value="${esc(lagLenke())}">
+        <button class="btn primary" id="kopier">Kopier lenke</button>
+      </div>
+      <div class="row" style="margin-top:10px"><a class="btn ghost" id="apne" href="${esc(lagLenke())}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Prøv quizen selv ↗</a></div>
+    </section>` : ""}
+
+    <p class="note">🔒 Quizen lagrer ingen elevdata. Elevene logger ikke inn, og svarene blir bare på elevens egen skjerm.</p>
+  `;
+}
+
+function laererVisning(){
+  app.addEventListener("click", e => {
+    if (e.target.closest("#trekk")) trekk();
+    const a = e.target.closest("[data-antall]");
+    if (a && !a.disabled) { L.antall = a.dataset.antall === "alle" ? Infinity : +a.dataset.antall; trekk(); }
+    const b = e.target.closest("[data-bytt]"); if (b) bytt(+b.dataset.bytt);
+    if (e.target.closest("#kopier")) kopier();
+  });
+  app.addEventListener("change", e => {
+    const t = e.target.dataset && e.target.dataset.tema;
+    if (t !== undefined) {
+      e.target.checked ? L.temaer.add(t) : L.temaer.delete(t);
+      L.utvalg = L.utvalg.filter(id => L.temaer.has(byId[id].tema));
+      tegnLaerer();
+    }
+  });
+  app.addEventListener("input", e => {
+    if (e.target.id === "tittel") {
+      L.tittel = e.target.value;
+      const lenke = document.getElementById("lenke");
+      if (lenke) { lenke.value = lagLenke(); document.getElementById("apne").href = lagLenke(); }
+    }
+  });
+  trekk();
+}
+
+/* ---------------- ELEVVISNING ---------------- */
+let S;
+
+function elevStart(params){
+  const ids = (params.get("q") || "").split(".").filter(id => byId[id]);
+  if (!ids.length) {
+    app.innerHTML = `<section class="card center"><h2>Fant ikke quizen 😕</h2><p>Lenken ser ut til å være feil. Spør læreren din om en ny lenke.</p></section>`;
+    return;
+  }
+  S = { tittel: params.get("t") || "Popquiz: " + QUIZ_NAVN, qs: ids.map(id => byId[id]) };
+  document.title = S.tittel;
+  nullstill();
+  app.addEventListener("change", e => {
+    if (!e.target.matches("input[name=svar]") || S.besvart) return;
+    const i = +e.target.value;
+    if (S.qs[S.idx].type === "single") S.valgt = new Set([i]);
+    else e.target.checked ? S.valgt.add(i) : S.valgt.delete(i);
+    document.querySelectorAll(".opt").forEach(el => el.classList.toggle("sel", S.valgt.has(+el.dataset.i)));
+    document.getElementById("svarknapp").disabled = S.valgt.size === 0;
+  });
+  app.addEventListener("click", e => {
+    if (e.target.closest("#svarknapp")) svar();
+    if (e.target.closest("#neste")) { S.idx++; nyttSporsmal(); }
+    if (e.target.closest("#igjen")) nullstill();
+  });
+}
+
+function nullstill(){
+  S.idx = 0; S.resultat = [];
+  S.rekkefolge = S.qs.map(q => shuffle(q.a.map((_, i) => i)));
+  nyttSporsmal();
+}
+function nyttSporsmal(){ S.valgt = new Set(); S.besvart = false; tegnElev(); }
+
+function erRiktig(q, valgt){
+  return valgt.size === q.c.length && q.c.every(i => valgt.has(i));
+}
+function svar(){
+  if (!S.valgt.size) return;
+  const q = S.qs[S.idx];
+  S.besvart = true;
+  S.resultat[S.idx] = erRiktig(q, S.valgt);
+  tegnElev();
+}
+
+function tegnElev(){
+  const n = S.qs.length;
+  if (S.idx >= n) return tegnResultat();
+  const q = S.qs[S.idx];
+  const typ = q.type === "single" ? "radio" : "checkbox";
+  const ferdig = S.idx + (S.besvart ? 1 : 0);
+
+  const valg = S.rekkefolge[S.idx].map(i => {
+    const sel = S.valgt.has(i), rett = q.c.includes(i);
+    let cls = sel ? "sel" : "", mark = "";
+    if (S.besvart) {
+      cls = "done " + (sel && rett ? "right" : sel && !rett ? "wrong" : !sel && rett ? "missed" : "");
+      mark = sel && rett ? "✔" : sel && !rett ? "✘" : !sel && rett ? "✔ riktig" : "";
+    }
+    return `<label class="opt ${cls}" data-i="${i}">
+      <input type="${typ}" name="svar" value="${i}" ${sel ? "checked" : ""} ${S.besvart ? "disabled" : ""}>
+      <span>${esc(q.a[i])}</span>${mark ? `<span class="mark" aria-hidden="true">${mark}</span>` : ""}
+    </label>`;
+  }).join("");
+
+  let bunn;
+  if (!S.besvart) {
+    bunn = `<button class="btn primary" id="svarknapp" ${S.valgt.size ? "" : "disabled"}>Svar</button>`;
+  } else {
+    const ok = S.resultat[S.idx];
+    bunn = `<div class="feedback ${ok ? "ok" : "no"}">
+        <strong>${ok ? "Riktig! 🎉" : "Ikke helt 🤔"}</strong>
+        ${!ok && q.type === "multi" ? "<p>De riktige svarene er merket med grønt.</p>" : ""}
+        <p>${esc(q.f)}</p>
+      </div>
+      <button class="btn primary" id="neste">${S.idx + 1 < n ? "Neste spørsmål →" : "Se resultatet"}</button>`;
+  }
+
+  app.innerHTML = `
+    <span class="badge">${esc(S.tittel)}</span>
+    <div class="progress"><div class="bar"><span style="width:${(ferdig / n) * 100}%"></span></div><span class="count">${S.idx + 1} av ${n}</span></div>
+    <section class="card">
+      <h2 tabindex="-1" id="sp">${esc(q.q)}</h2>
+      <p class="hint">${q.type === "single" ? "Velg ett svar" : "Velg ett eller flere svar"}</p>
+      ${valg}
+      <div style="margin-top:14px">${bunn}</div>
+    </section>`;
+  if (!S.besvart) document.getElementById("sp").focus({preventScroll:true});
+  else document.getElementById("neste").focus({preventScroll:true});
+}
+
+function tegnResultat(){
+  const n = S.qs.length, poeng = S.resultat.filter(Boolean).length;
+  const andel = poeng / n;
+  const msg = andel === 1 ? "Alt riktig – helt rått! 🏆" : andel >= .6 ? "Godt jobbet! 💪" : andel >= .4 ? "Bra forsøk – se over forklaringene 📚" : "Les litt mer på temaet og prøv igjen 🌱";
+  const liste = S.qs.map((q, i) => `<li>${S.resultat[i] ? "✅" : "❌"} ${esc(q.q)}
+      <div class="ans">Riktig svar: ${q.c.map(c => esc(q.a[c])).join(" · ")}</div></li>`).join("");
+  app.innerHTML = `
+    <span class="badge">${esc(S.tittel)}</span>
+    <section class="card center">
+      <p>Du fikk</p>
+      <div class="score">${poeng} av ${n}</div>
+      <p style="font-size:1.15rem;font-weight:700;margin-top:10px">${msg}</p>
+      <button class="btn primary" id="igjen" style="margin-top:8px">↻ Prøv igjen</button>
+    </section>
+    <section class="card"><h2>Gjennomgang</h2><ul class="review">${liste}</ul></section>`;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------------- START ---------------- */
+const params = new URLSearchParams(location.search);
+if (params.has("q")) elevStart(params); else laererVisning();
+</script>
+</body>
+</html>
